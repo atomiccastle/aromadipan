@@ -83,7 +83,7 @@
     <p class="today-next" id="todayNext">&nbsp;</p>
     <a class="btn btn-sand" id="callHero" href="tel:+17865993120">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.5 4.5-2 1.6a12 12 0 0 0 5.8 5.8l1.6-2L21 14.4v3A2.6 2.6 0 0 1 18.4 20C10.4 20 4 13.6 4 5.6A2.6 2.6 0 0 1 6.6 3z"/></svg>
-      <span data-es="Llamar · (786) 599-3120" data-en="Call · (786) 599-3120">Llamar · (786) 599-3120</span>
+      <span id="callHeroText">Llamar · (786) 599-3120</span>
     </a>
   </aside>
 </section>
@@ -91,6 +91,15 @@
 <div class="band" aria-hidden="true">
   <div class="band-track" id="band"></div>
 </div>
+
+<section class="vitrina" id="vitrina" aria-label="Vitrina">
+  <div class="vitrina-pin">
+    <h2 data-es="La vitrina <em>da vueltas</em>" data-en="The case <em>goes round</em>" data-html>La vitrina <em>da vueltas</em></h2>
+    <div class="rueda-wrap"><div class="rueda" id="rueda"></div></div>
+    <div class="vitrina-info" id="vitrinaInfo" aria-live="polite"></div>
+    <div class="vitrina-chips" id="vitrinaChips"></div>
+  </div>
+</section>
 
 <section class="jamon" id="pan-de-jamon">
   <div class="sec-head">
@@ -113,7 +122,7 @@
         <button type="button" class="size" data-size="35"><b>35 cm</b><span data-es="Familiar" data-en="Family">Familiar</span></button>
       </div>
       <p class="ruler-price"><b id="loafPrice">$19.00</b><span id="loafCm">15 cm</span></p>
-      <button type="button" class="btn btn-solid" id="loafAdd" data-es="Agregar a mi lista" data-en="Add to my list">Agregar a mi lista</button>
+      <button type="button" class="btn btn-solid" id="loafAdd" data-es="Agregar al pedido" data-en="Add to order">Agregar al pedido</button>
     </div>
   </div>
   <p class="fine reveal"><span data-es="El Chicago Reader le dedicó una nota a este pan:" data-en="The Chicago Reader wrote a piece about this loaf:">El Chicago Reader le dedicó una nota a este pan:</span> <a href="https://chicagoreader.com/food/reader-bites/pan-de-jamon-y-queso-at-aromadipan-venezuelan-food-bakery-bread/" target="_blank" rel="noopener" data-es="leerla" data-en="read it">leerla</a>.</p>
@@ -122,7 +131,7 @@
 <section class="menu" id="menu">
   <div class="sec-head">
     <h2 class="reveal" data-es="Lo que sale <em>del horno</em>" data-en="Out of <em>the oven</em>" data-html>Lo que sale <em>del horno</em></h2>
-    <p class="reveal" data-es="Toca el signo de más para armar tu lista. Luego llamas para apartarla o la pides a domicilio." data-en="Tap the plus sign to build your list. Then call to set it aside or get it delivered.">Toca el signo de más para armar tu lista. Luego llamas para apartarla o la pides a domicilio.</p>
+    <p class="reveal" data-es="Toca el signo de más para armar tu pedido. Lo mandas desde aquí y pasas a recogerlo a la hora que escojas." data-en="Tap the plus sign to build your order. Send it from here and pick it up at the time you choose.">Toca el signo de más para armar tu pedido. Lo mandas desde aquí y pasas a recogerlo a la hora que escojas.</p>
   </div>
   <div class="tabs reveal" id="tabs" role="tablist"></div>
   <div class="grid" id="grid"></div>
@@ -155,15 +164,15 @@
 <section class="gallery" id="galeria">
   <div class="sec-head">
     <h2 class="reveal" data-es="Se antoja <em>con solo verlo</em>" data-en="You'll want it <em>on sight</em>" data-html>Se antoja <em>con solo verlo</em></h2>
-    <p class="reveal" data-es="La galería de la panadería. Cada espacio ya tiene su lugar y su nombre; falta poner las fotos de AromadiPan. Toca uno para verlo en grande." data-en="The bakery's gallery. Each slot already has its place and name; AromadiPan's photos go here. Tap one to see it large.">La galería de la panadería. Cada espacio ya tiene su lugar y su nombre; falta poner las fotos de AromadiPan. Toca uno para verlo en grande.</p>
+    <p class="reveal" data-es="Fotos de la propia panadería, tomadas de su Instagram. Toca una para verla en grande." data-en="The bakery's own photos, taken from their Instagram. Tap one to see it large.">Fotos de la propia panadería, tomadas de su Instagram. Toca una para verla en grande.</p>
   </div>
   <div class="mosaic" id="mosaic"></div>
 </section>
 
 <section class="insta" id="instagram">
   <div class="sec-head">
-    <h2 class="reveal" data-es="Lo último, <em>desde su Instagram</em>" data-en="The latest, <em>from their Instagram</em>" data-html>Lo último, <em>desde su Instagram</em></h2>
-    <p class="reveal" data-es="Al conectar la cuenta @aromadipan_chicago, lo que la panadería sube a Instagram aparece aquí. Hoy su cuenta todavía no deja mostrar publicaciones en otros sitios." data-en="Once the @aromadipan_chicago account is connected, what the bakery posts on Instagram shows up here. Today their account doesn't allow posts to be shown on other sites yet.">Al conectar la cuenta @aromadipan_chicago, lo que la panadería sube a Instagram aparece aquí. Hoy su cuenta todavía no deja mostrar publicaciones en otros sitios.</p>
+    <h2 class="reveal" data-es="Directo de <em>su Instagram</em>" data-en="Straight from <em>their Instagram</em>" data-html>Directo de <em>su Instagram</em></h2>
+    <p class="reveal" data-es="Tres publicaciones de @aromadipan_chicago. Toca una para abrirla en Instagram." data-en="Three posts from @aromadipan_chicago. Tap one to open it on Instagram.">Tres publicaciones de @aromadipan_chicago. Toca una para abrirla en Instagram.</p>
   </div>
   <div class="insta-row" id="instaRow"></div>
   <div class="cta">
@@ -195,31 +204,67 @@
     <li><a href="https://www.instagram.com/aromadipan_chicago/" target="_blank" rel="noopener">Instagram</a></li>
     <li><a href="https://www.tiktok.com/@aromadipanchicago" target="_blank" rel="noopener">TikTok</a></li>
     <li><a href="https://www.threads.com/@aromadipan_chicago" target="_blank" rel="noopener">Threads</a></li>
-    <li><a href="tel:+17865993120">(786) 599-3120</a></li>
+    <li><a href="tel:+17865993120" data-tel>(786) 599-3120</a></li>
+    <li><a href="panel.html" data-es="Panel de la panadería" data-en="Bakery dashboard">Panel de la panadería</a></li>
   </ul>
   <p class="foot-note" data-es="Esta página es una propuesta de diseño hecha para AromadiPan. Los datos vienen de sus fichas públicas y hay que confirmarlos con la panadería." data-en="This page is a design proposal made for AromadiPan. The details come from their public listings and need to be confirmed with the bakery.">Esta página es una propuesta de diseño hecha para AromadiPan. Los datos vienen de sus fichas públicas y hay que confirmarlos con la panadería.</p>
 </footer>
 
 <button type="button" class="tray" id="tray" hidden>
   <span class="tray-count" id="trayCount">0</span>
-  <span class="tray-label" data-es="Mi lista" data-en="My list">Mi lista</span>
+  <span class="tray-label" data-es="Mi pedido" data-en="My order">Mi pedido</span>
   <span class="tray-total" id="trayTotal">$0.00</span>
 </button>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
-  <div class="sheet-head">
-    <h3 id="sheetTitle" data-es="Mi lista" data-en="My list">Mi lista</h3>
-    <button type="button" class="sheet-close" id="sheetClose" data-es="Cerrar" data-en="Close">Cerrar</button>
+
+  <div id="vistaLista">
+    <div class="sheet-head">
+      <h3 id="sheetTitle" data-es="Mi pedido" data-en="My order">Mi pedido</h3>
+      <button type="button" class="sheet-close" data-cierra data-es="Cerrar" data-en="Close">Cerrar</button>
+    </div>
+    <ul class="sheet-items" id="sheetItems"></ul>
+    <p class="sheet-total"><span data-es="Total aproximado" data-en="Approximate total">Total aproximado</span><b id="sheetTotal">$0.00</b></p>
+    <p class="fine" data-es="Con los precios de entrega de DoorDash. Pagas al recoger y la panadería te confirma el total." data-en="Using DoorDash delivery prices. You pay at pickup and the bakery confirms your total.">Con los precios de entrega de DoorDash. Pagas al recoger y la panadería te confirma el total.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-solid" id="irDatos" data-es="Pedir para recoger" data-en="Order for pickup">Pedir para recoger</button>
+      <a class="btn btn-line" href="https://www.doordash.com/store/aromadipan-chicago-32021869/" target="_blank" rel="noopener" data-es="A domicilio con DoorDash" data-en="Delivery with DoorDash">A domicilio con DoorDash</a>
+      <a class="btn btn-ghost" href="tel:+17865993120" data-es="Llamar" data-en="Call">Llamar</a>
+      <button type="button" class="btn btn-ghost" id="clearList" data-es="Vaciar" data-en="Clear">Vaciar</button>
+    </div>
   </div>
-  <ul class="sheet-items" id="sheetItems"></ul>
-  <p class="sheet-total"><span data-es="Total aproximado" data-en="Approximate total">Total aproximado</span><b id="sheetTotal">$0.00</b></p>
-  <p class="fine" data-es="Con los precios de entrega de DoorDash. La panadería te confirma el total." data-en="Using DoorDash delivery prices. The bakery confirms your total.">Con los precios de entrega de DoorDash. La panadería te confirma el total.</p>
-  <div class="sheet-actions">
-    <a class="btn btn-solid" href="tel:+17865993120" data-es="Llamar para apartarla" data-en="Call to set it aside">Llamar para apartarla</a>
-    <a class="btn btn-line" href="https://www.doordash.com/store/aromadipan-chicago-32021869/" target="_blank" rel="noopener" data-es="Pedir a domicilio en DoorDash" data-en="Get it delivered with DoorDash">Pedir a domicilio en DoorDash</a>
-    <button type="button" class="btn btn-ghost" id="copyList" data-es="Copiar la lista" data-en="Copy the list">Copiar la lista</button>
-    <button type="button" class="btn btn-ghost" id="clearList" data-es="Vaciar" data-en="Clear">Vaciar</button>
+
+  <form id="vistaDatos" hidden novalidate>
+    <div class="sheet-head">
+      <h3 data-es="Para recoger" data-en="For pickup">Para recoger</h3>
+      <button type="button" class="sheet-close" id="volverLista" data-es="Volver" data-en="Back">Volver</button>
+    </div>
+    <p class="sheet-resumen" id="resumen"></p>
+    <label class="campo"><span data-es="Nombre" data-en="Name">Nombre</span>
+      <input type="text" id="pNombre" name="name" autocomplete="name" required maxlength="60"></label>
+    <label class="campo"><span data-es="Teléfono" data-en="Phone">Teléfono</span>
+      <input type="tel" id="pTel" name="tel" autocomplete="tel" inputmode="tel" required maxlength="24"></label>
+    <label class="campo"><span data-es="Hora para recoger" data-en="Pickup time">Hora para recoger</span>
+      <select id="pHora" required></select></label>
+    <label class="campo"><span data-es="Nota para la panadería (opcional)" data-en="Note for the bakery (optional)">Nota para la panadería (opcional)</span>
+      <textarea id="pNota" rows="2" maxlength="200"></textarea></label>
+    <p class="campo-error" id="pError" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <button type="submit" class="btn btn-solid" data-es="Enviar pedido" data-en="Place order">Enviar pedido</button>
+    </div>
+  </form>
+
+  <div id="vistaListo" hidden>
+    <div class="listo-sello" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="listoTitulo"></h3>
+    <p class="listo-texto" id="listoTexto"></p>
+    <p class="aviso-muestra" data-es="Modo de muestra: este pedido no le llegó a la panadería. Se guardó en este navegador y aparece en el panel." data-en="Demo mode: this order did not reach the bakery. It was saved in this browser and shows up in the dashboard.">Modo de muestra: este pedido no le llegó a la panadería. Se guardó en este navegador y aparece en el panel.</p>
+    <div class="sheet-actions">
+      <a class="btn btn-solid" href="panel.html" target="_blank" rel="noopener" data-es="Verlo en el panel" data-en="See it in the dashboard">Verlo en el panel</a>
+      <button type="button" class="btn btn-line" data-cierra data-es="Cerrar" data-en="Close">Cerrar</button>
+    </div>
   </div>
+
 </dialog>
 
 <dialog class="lightbox" id="lightbox" aria-label="Galería">
@@ -233,6 +278,7 @@
 </dialog>
 
 <script src="contenido.js"></script>
+<script src="datos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

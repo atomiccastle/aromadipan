@@ -6,26 +6,40 @@ const T = {
     hoy: 'Hoy', abierto: 'Abierto', cerrado: 'Cerrado', pronto: 'Cierra pronto',
     cierra: h => `Cierra a las ${h}`, abreHoy: h => `Abre hoy a las ${h}`, abreManana: h => `Abre mañana a las ${h}`,
     horaChicago: 'hora de Chicago', agregar: n => `Agregar ${n} a mi lista`, vacia: 'Tu lista está vacía. Agrega algo del menú.',
-    copiado: 'Lista copiada', menos: 'Quitar uno', mas: 'Agregar uno', listaDe: 'Mi lista de AromadiPan', agregado: 'Agregado',
+    menos: 'Quitar uno', mas: 'Agregar uno', agregado: 'Agregado', manana: 'Mañana', abreEl: (d, h) => `Abre el ${d.toLowerCase()} a las ${h}`,
+    cerradoHoy: 'Hoy no abre', llamar: 'Llamar', fotoAqui: 'Aquí va su foto', alPedido: 'Agregar al pedido',
+    piezas: (n, total) => `${n} ${n === 1 ? 'pieza' : 'piezas'} · ${total} aproximado`,
+    faltaNombre: 'Escribe tu nombre.', faltaTel: 'Escribe un teléfono de 10 dígitos.', faltaHora: 'Escoge una hora para recoger.', sinHoras: 'No hay horas para recoger.',
+    recibido: n => `Pedido #${n} recibido`, teEsperamos: (nombre, cuando) => `${nombre}, te esperamos: ${cuando}. Pagas al recoger.`,
   },
   en: {
     dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     hoy: 'Today', abierto: 'Open', cerrado: 'Closed', pronto: 'Closing soon',
     cierra: h => `Closes at ${h}`, abreHoy: h => `Opens today at ${h}`, abreManana: h => `Opens tomorrow at ${h}`,
     horaChicago: 'Chicago time', agregar: n => `Add ${n} to my list`, vacia: 'Your list is empty. Add something from the menu.',
-    copiado: 'List copied', menos: 'Remove one', mas: 'Add one', listaDe: 'My AromadiPan list', agregado: 'Added',
+    menos: 'Remove one', mas: 'Add one', agregado: 'Added', manana: 'Tomorrow', abreEl: (d, h) => `Opens ${d} at ${h}`,
+    cerradoHoy: 'Closed today', llamar: 'Call', fotoAqui: 'Their photo goes here', alPedido: 'Add to order',
+    piezas: (n, total) => `${n} ${n === 1 ? 'item' : 'items'} · about ${total}`,
+    faltaNombre: 'Enter your name.', faltaTel: 'Enter a 10-digit phone number.', faltaHora: 'Choose a pickup time.', sinHoras: 'No pickup times available.',
+    recibido: n => `Order #${n} received`, teEsperamos: (nombre, cuando) => `${nombre}, see you: ${cuando}. You pay at pickup.`,
   },
 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const dinero = n => '$' + n.toFixed(2);
-const hora = h => `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'am' : 'pm'}`;
+const horaMin = m => { const h = Math.floor(m / 60); return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+const hora = h => horaMin(h * 60);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const rutaFoto = foto => (/^(data:|https?:)/.test(foto) ? foto : `fotos/${foto}`);
+const telBonito = tel => { const d = tel.replace(/\D/g, '').slice(-10); return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; };
 
 let idioma = localStorage.getItem('adp-idioma') || ((navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es');
 let categoria = 'pan';
 let lista = new Map();
-try { lista = new Map(JSON.parse(localStorage.getItem('adp-lista') || '[]').filter(([id]) => MENU.some(m => m.id === id))); } catch { /* lista nueva */ }
+function leeLista() {
+  try { lista = new Map(JSON.parse(localStorage.getItem('adp-lista') || '[]').filter(([id]) => MENU.some(m => m.id === id))); } catch { lista = new Map(); }
+}
 
 /* ---------- idioma ---------- */
 function ponIdioma(l) {
@@ -37,7 +51,7 @@ function ponIdioma(l) {
     if (el.hasAttribute('data-html')) el.innerHTML = txt; else el.textContent = txt;
   });
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  pintaHorario(); pintaEstado(); pintaPestanas(); pintaMenu(); pintaLista(); pintaPan(); pintaGaleria(); pintaInsta();
+  pintaTelefono(); pintaHorario(); pintaEstado(); pintaVitrina(); pintaPestanas(); pintaMenu(); pintaLista(); pintaPan(); pintaGaleria(); pintaInsta();
 }
 
 /* ---------- abierto o cerrado, en hora de Chicago ---------- */
@@ -50,13 +64,22 @@ function ahoraChicago() {
 function pintaEstado() {
   const t = T[idioma];
   const { dia, min } = ahoraChicago();
-  const [abre, cierra] = NEGOCIO.horario[dia];
-  const abierto = min >= abre * 60 && min < cierra * 60;
+  const hoy = NEGOCIO.horario[dia];
+  const [abre, cierra] = hoy || [0, 0];
+  const abierto = Boolean(hoy) && min >= abre * 60 && min < cierra * 60;
   const pronto = abierto && cierra * 60 - min <= 60;
-  const manana = NEGOCIO.horario[(dia + 1) % 7][0];
 
+  // La siguiente apertura: hoy más tarde, mañana o el primer día que abra.
+  let sigue = '';
+  if (abierto) sigue = t.cierra(hora(cierra));
+  else if (hoy && min < abre * 60) sigue = t.abreHoy(hora(abre));
+  else {
+    for (let i = 1; i <= 7; i++) {
+      const d = (dia + i) % 7, h = NEGOCIO.horario[d];
+      if (h) { sigue = i === 1 ? t.abreManana(hora(h[0])) : t.abreEl(t.dias[d], hora(h[0])); break; }
+    }
+  }
   const titulo = abierto ? (pronto ? t.pronto : t.abierto) : t.cerrado;
-  const sigue = abierto ? t.cierra(hora(cierra)) : (min < abre * 60 ? t.abreHoy(hora(abre)) : t.abreManana(hora(manana)));
 
   const pastilla = $('#statusPill');
   pastilla.className = 'status-pill' + (abierto ? (pronto ? ' soon' : ' open') : '');
@@ -66,11 +89,11 @@ function pintaEstado() {
   $('#todayDay').textContent = `${t.hoy} · ${t.dias[dia]}`;
   $('#todayStatus').textContent = titulo;
   $('#todayNext').textContent = sigue;
-  $('#arcOpen').textContent = hora(abre);
-  $('#arcClose').textContent = hora(cierra);
+  $('#arcOpen').textContent = hoy ? hora(abre) : '';
+  $('#arcClose').textContent = hoy ? hora(cierra) : t.cerradoHoy;
   $('.today').classList.toggle('is-open', abierto);
 
-  const f = Math.min(1, Math.max(0, (min - abre * 60) / ((cierra - abre) * 60)));
+  const f = hoy ? Math.min(1, Math.max(0, (min - abre * 60) / ((cierra - abre) * 60))) : 0;
   const ang = Math.PI * f;
   $('#arcDone').style.strokeDasharray = `${f * 100} 100`;
   $('#arcDot').setAttribute('cx', (110 - 90 * Math.cos(ang)).toFixed(1));
@@ -79,11 +102,17 @@ function pintaEstado() {
   $$('#hours tr').forEach(tr => tr.classList.toggle('now', Number(tr.dataset.dia) === dia));
 }
 
+function pintaTelefono() {
+  const tel = NEGOCIO.telefono, bonito = telBonito(tel);
+  $$('a[href^="tel:"]').forEach(a => { a.href = `tel:${tel}`; if (a.hasAttribute('data-tel')) a.textContent = bonito; });
+  $('#callHeroText').textContent = `${T[idioma].llamar} · ${bonito}`;
+}
+
 function pintaHorario() {
   const t = T[idioma];
   $('#hours tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
-    const [a, c] = NEGOCIO.horario[d];
-    return `<tr data-dia="${d}"><td>${t.dias[d]}</td><td>${hora(a)} – ${hora(c)}</td></tr>`;
+    const h = NEGOCIO.horario[d];
+    return `<tr data-dia="${d}"><td>${t.dias[d]}</td><td>${h ? `${hora(h[0])} – ${hora(h[1])}` : t.cerrado}</td></tr>`;
   }).join('');
 }
 
@@ -100,10 +129,11 @@ function pintaMenu() {
   $('#grid').innerHTML = MENU.filter(m => m.c === categoria).map((m, i) => {
     const n = lista.get(m.id) || 0;
     return `<article class="item" style="animation-delay:${i * 40}ms">
-      <h3>${m[idioma]}</h3>
-      <p>${idioma === 'es' ? m.des : m.den}</p>
+      ${m.foto ? `<img class="item-foto" src="${esc(rutaFoto(m.foto))}" alt="" loading="lazy">` : ''}
+      <h3>${esc(m[idioma])}</h3>
+      <p>${esc(idioma === 'es' ? m.des : m.den)}</p>
       <span class="price">${dinero(m.p)}</span>
-      <button type="button" class="add" data-id="${m.id}" aria-label="${t.agregar(m[idioma])}">${MAS}${n ? `<em>${n}</em>` : ''}</button>
+      <button type="button" class="add" data-id="${esc(m.id)}" aria-label="${esc(t.agregar(m[idioma]))}">${MAS}${n ? `<em>${n}</em>` : ''}</button>
     </article>`;
   }).join('');
 }
@@ -122,7 +152,7 @@ function pintaLista() {
   const filas = [...lista].map(([id, n]) => {
     const m = MENU.find(x => x.id === id);
     piezas += n; total += n * m.p;
-    return `<li><span class="nm">${m[idioma]}</span>
+    return `<li><span class="nm">${esc(m[idioma])}</span>
       <span class="qty"><button type="button" data-id="${id}" data-d="-1" aria-label="${t.menos}">${MENOS}</button><span>${n}</span><button type="button" data-id="${id}" data-d="1" aria-label="${t.mas}">${MAS}</button></span>
       <span class="pr">${dinero(n * m.p)}</span></li>`;
   });
@@ -131,6 +161,8 @@ function pintaLista() {
   $('#trayTotal').textContent = dinero(total);
   $('#trayCount').textContent = piezas;
   $('#tray').hidden = piezas === 0;
+  $('#irDatos').hidden = !NEGOCIO.pedidos;
+  $('#irDatos').disabled = piezas === 0;
   $$('#grid .add').forEach(b => {
     const n = lista.get(b.dataset.id) || 0;
     const em = $('em', b);
@@ -140,10 +172,7 @@ function pintaLista() {
   });
 }
 
-function textoLista() {
-  const lineas = [...lista].map(([id, n]) => `${n} × ${MENU.find(x => x.id === id)[idioma]}`);
-  return `${T[idioma].listaDe}:\n${lineas.join('\n')}`;
-}
+const cuentaLista = () => [...lista].reduce((s, [id, n]) => { const m = MENU.find(x => x.id === id); return { piezas: s.piezas + n, total: s.total + n * m.p }; }, { piezas: 0, total: 0 });
 
 /* ---------- la regla del pan de jamón ---------- */
 const escena = $('#stage'), rango = $('#loafRange');
@@ -159,7 +188,8 @@ function pintaRegla() {
 
 function pintaPan() {
   const m = MENU.find(x => x.id === (medida === 15 ? 'jamon15' : 'jamon35'));
-  $('#loafPrice').textContent = dinero(m.p);
+  $('#loafPrice').textContent = m ? dinero(m.p) : '';
+  $('#loafAdd').disabled = !m;
   $('#loafCm').textContent = `${medida} cm`;
   $$('.size').forEach(b => b.classList.toggle('on', Number(b.dataset.size) === medida));
 }
@@ -221,22 +251,154 @@ $('#grid').addEventListener('click', e => {
 });
 
 const hoja = $('#sheet');
-$('#tray').addEventListener('click', () => hoja.showModal());
-$('#sheetClose').addEventListener('click', () => hoja.close());
+const vista = cual => ['Lista', 'Datos', 'Listo'].forEach(v => { $(`#vista${v}`).hidden = v !== cual; });
+$('#tray').addEventListener('click', () => { vista('Lista'); hoja.showModal(); });
+$$('[data-cierra]').forEach(b => b.addEventListener('click', () => hoja.close()));
 hoja.addEventListener('click', e => { if (e.target === hoja) hoja.close(); });
 $('#sheetItems').addEventListener('click', e => {
   const b = e.target.closest('button[data-id]');
   if (b) cambia(b.dataset.id, Number(b.dataset.d));
 });
 $('#clearList').addEventListener('click', () => { lista.clear(); localStorage.removeItem('adp-lista'); pintaLista(); hoja.close(); });
-$('#copyList').addEventListener('click', async e => {
-  if (!lista.size) return;
-  const b = e.currentTarget;
-  try {
-    await navigator.clipboard.writeText(textoLista());
-    b.textContent = T[idioma].copiado;
-    setTimeout(() => { b.textContent = b.dataset[idioma]; }, 1400);
-  } catch { /* sin permiso para copiar: no pasa nada */ }
+/* ---------- pedido para recoger ---------- */
+// Horas cada 15 minutos: hoy desde 20 minutos después de ahora; si hoy ya no alcanza, el siguiente día que abra.
+function horasParaRecoger() {
+  const { dia, min } = ahoraChicago();
+  for (let i = 0; i <= 7; i++) {
+    const d = (dia + i) % 7, h = NEGOCIO.horario[d];
+    if (!h) continue;
+    const desde = i === 0 ? Math.max(h[0] * 60 + 15, Math.ceil((min + 20) / 15) * 15) : h[0] * 60 + 15;
+    const horas = [];
+    for (let m = desde; m <= h[1] * 60 - 15; m += 15) horas.push({ en: i, dia: d, min: m });
+    if (horas.length) return horas;
+  }
+  return [];
+}
+
+const cuando = (h, l = idioma) => {
+  const t = T[l];
+  return `${h.en === 0 ? t.hoy : h.en === 1 ? t.manana : t.dias[h.dia]} · ${horaMin(h.min)}`;
+};
+
+let horasOfrecidas = [];
+$('#irDatos').addEventListener('click', () => {
+  const { piezas, total } = cuentaLista();
+  if (!piezas) return;
+  horasOfrecidas = horasParaRecoger();
+  $('#resumen').textContent = T[idioma].piezas(piezas, dinero(total));
+  $('#pHora').innerHTML = horasOfrecidas.map((h, i) => `<option value="${i}">${cuando(h)}</option>`).join('');
+  $('#pError').hidden = true;
+  vista('Datos');
+  $('#pNombre').focus();
+});
+$('#volverLista').addEventListener('click', () => vista('Lista'));
+$('#vistaDatos').addEventListener('input', () => { $('#pError').hidden = true; });
+
+$('#vistaDatos').addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = T[idioma];
+  const nombre = $('#pNombre').value.trim();
+  const tel = $('#pTel').value.trim();
+  const recoge = horasOfrecidas[Number($('#pHora').value)];
+  const falta = nombre.length < 2 ? [t.faltaNombre, '#pNombre']
+    : tel.replace(/\D/g, '').length < 10 ? [t.faltaTel, '#pTel']
+    : !recoge ? [horasOfrecidas.length ? t.faltaHora : t.sinHoras, '#pHora'] : null;
+  if (falta) {
+    $('#pError').textContent = falta[0];
+    $('#pError').hidden = false;
+    $(falta[1]).focus();
+    return;
+  }
+  const lineas = [...lista].map(([id, n]) => { const m = MENU.find(x => x.id === id); return { id, nombre: m.es, n, p: m.p }; });
+  const pedido = await Datos.creaPedido({
+    nombre, tel, nota: $('#pNota').value.trim(), idioma,
+    recoge: { dia: recoge.dia, min: recoge.min },
+    lineas, total: cuentaLista().total,
+  });
+  lista.clear();
+  localStorage.removeItem('adp-lista');
+  pintaLista();
+  $('#listoTitulo').textContent = t.recibido(pedido.num);
+  $('#listoTexto').textContent = t.teEsperamos(nombre, cuando(recoge));
+  $('.aviso-muestra').hidden = !Datos.muestra;
+  $('#vistaDatos').reset();
+  vista('Listo');
+});
+
+/* ---------- vitrina: los platillos giran al bajar la página ---------- */
+const vit = $('#vitrina'), pin = $('.vitrina-pin'), chips = $('#vitrinaChips');
+const PASO = 50; // grados entre un plato y el siguiente
+let enVitrina = [], activo = -1;
+
+function pintaVitrina() {
+  const t = T[idioma];
+  // Primero los platillos que ya tienen foto.
+  enVitrina = MENU.filter(m => m.vitrina).sort((a, b) => Boolean(b.foto) - Boolean(a.foto));
+  vit.hidden = !enVitrina.length;
+  vit.style.setProperty('--n', Math.max(0, enVitrina.length - 1));
+  $('#rueda').innerHTML = enVitrina.map((m, i) => `<button type="button" class="plato p${i % 4}" data-i="${i}" aria-label="${esc(m[idioma])}"><span class="plato-in">${
+    m.foto ? `<img src="${esc(rutaFoto(m.foto))}" alt="">` : `<b>${esc(m[idioma])}</b><small>${t.fotoAqui}</small>`}</span></button>`).join('');
+  chips.innerHTML = enVitrina.map((m, i) => `<button type="button" class="chip" data-i="${i}">${esc(m[idioma])}</button>`).join('');
+  activo = -1;
+  giraRueda();
+}
+
+// Cuánto se ha bajado dentro de la vitrina, medido en platillos: 0 es el primero, 1 el segundo…
+function avance() {
+  const n = enVitrina.length;
+  if (n < 2) return 0;
+  const r = vit.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / (r.height - pin.offsetHeight))) * (n - 1);
+  // Cada plato se queda al frente un rato y el giro pasa a media bajada, para que no descanse entre dos.
+  const entero = Math.floor(p), x = p - entero;
+  return entero + (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+}
+
+function giraRueda() {
+  if (!enVitrina.length) return;
+  const p = avance();
+  $$('.plato', vit).forEach((el, i) => {
+    const d = i - p, lejos = Math.abs(d);
+    el.style.setProperty('--a', `${(d * PASO).toFixed(2)}deg`);
+    el.style.setProperty('--k', (1 - Math.min(lejos, 1) * .38).toFixed(3));
+    el.style.opacity = Math.max(0, Math.min(1, 1.9 - lejos * 1.1)).toFixed(2);
+    el.style.zIndex = String(10 - Math.round(lejos));
+    el.style.visibility = lejos > 1.7 ? 'hidden' : 'visible';
+  });
+  const i = Math.round(p);
+  if (i !== activo) { activo = i; pintaPlatillo(); }
+}
+
+function pintaPlatillo() {
+  const m = enVitrina[activo];
+  if (!m) return;
+  $('#vitrinaInfo').innerHTML = `<h3>${esc(m[idioma])}</h3><p>${esc(idioma === 'es' ? m.des : m.den)}</p>
+    <div class="vitrina-compra"><span class="price">${dinero(m.p)}</span><button type="button" class="btn btn-solid" data-id="${esc(m.id)}">${T[idioma].alPedido}</button></div>`;
+  $$('.chip', chips).forEach((c, i) => {
+    c.setAttribute('aria-current', String(i === activo));
+    if (i === activo) chips.scrollTo({ left: c.offsetLeft - (chips.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+  });
+}
+
+function irAPlatillo(i) {
+  const n = enVitrina.length;
+  if (n < 2) return;
+  const r = vit.getBoundingClientRect();
+  scrollTo({ top: scrollY + r.top + (r.height - pin.offsetHeight) * i / (n - 1), behavior: 'smooth' });
+}
+
+let giroPedido = false;
+const pideGiro = () => { if (!giroPedido) { giroPedido = true; requestAnimationFrame(() => { giroPedido = false; giraRueda(); }); } };
+addEventListener('scroll', pideGiro, { passive: true });
+addEventListener('resize', pideGiro);
+vit.addEventListener('click', e => {
+  const salto = e.target.closest('.plato, .chip');
+  if (salto) return irAPlatillo(Number(salto.dataset.i));
+  const b = e.target.closest('.vitrina-compra [data-id]');
+  if (!b) return;
+  cambia(b.dataset.id, 1);
+  b.textContent = T[idioma].agregado;
+  setTimeout(() => { b.textContent = T[idioma].alPedido; }, 1200);
 });
 
 /* ---------- galería ---------- */
@@ -273,26 +435,20 @@ $('#lbClose').addEventListener('click', () => luz.close());
 luz.addEventListener('click', e => { if (e.target === luz) luz.close(); });
 luz.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') abreFoto(fotoAbierta - 1); if (e.key === 'ArrowRight') abreFoto(fotoAbierta + 1); });
 
-/* ---------- Instagram: las publicaciones se cargan cuando la sección está por verse ---------- */
+/* ---------- Instagram: cada tarjeta abre la publicación en Instagram ---------- */
 const CAMARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1"/></svg>';
 
 function pintaInsta() {
-  if (INSTAGRAM.length) return; // las publicaciones reales no dependen del idioma
-  const texto = idioma === 'es' ? ['La publicación más reciente', 'La anterior', 'Y la anterior a esa'] : ['The latest post', 'The one before', 'And the one before that'];
-  const pie = idioma === 'es' ? 'Aparece aquí al conectar la cuenta' : 'Shows up here once the account is connected';
+  const es = idioma === 'es';
+  if (INSTAGRAM.length) {
+    $('#instaRow').innerHTML = INSTAGRAM.map(p => `<a class="insta-card insta-post" href="${esc(p.url)}" target="_blank" rel="noopener">
+      <img src="${esc(rutaFoto(p.foto))}" alt="" loading="lazy">
+      <span class="insta-pie">${CAMARA}<span><b>${esc(p[idioma])}</b><small>${esc(es ? p.fecha : p.date)}</small></span></span></a>`).join('');
+    return;
+  }
+  const texto = es ? ['La publicación más reciente', 'La anterior', 'Y la anterior a esa'] : ['The latest post', 'The one before', 'And the one before that'];
+  const pie = es ? 'Aparece aquí al conectar la cuenta' : 'Shows up here once the account is connected';
   $('#instaRow').innerHTML = texto.map((t, i) => `<a class="insta-card insta-slot t${[1, 2, 0][i]}" href="https://www.instagram.com/aromadipan_chicago/" target="_blank" rel="noopener">${CAMARA}<b>${t}</b><small>${pie}</small></a>`).join('');
-}
-
-if (INSTAGRAM.length) {
-  $('#instaRow').innerHTML = INSTAGRAM.map(u => `<div class="insta-card"><blockquote class="instagram-media" data-instgrm-permalink="${u}" data-instgrm-version="14"><a href="${u}" target="_blank" rel="noopener">Instagram</a></blockquote></div>`).join('');
-  const ojoInsta = new IntersectionObserver(v => {
-    if (!v.some(x => x.isIntersecting)) return;
-    ojoInsta.disconnect();
-    const s = document.createElement('script');
-    s.async = true; s.src = 'https://www.instagram.com/embed.js';
-    document.body.appendChild(s);
-  }, { rootMargin: '600px' });
-  ojoInsta.observe($('#instaRow'));
 }
 
 /* ---------- cinta y apariciones ---------- */
@@ -308,6 +464,13 @@ $$('.reveal').forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms
 setTimeout(() => { if (!ojoVivo) $$('.reveal').forEach(el => el.classList.add('in')); }, 1500);
 
 /* ---------- arranque ---------- */
-pintaRegla();
-ponIdioma(idioma);
-setInterval(pintaEstado, 30000);
+async function arranca() {
+  await Datos.carga();
+  leeLista();
+  pintaRegla();
+  ponIdioma(idioma);
+  setInterval(pintaEstado, 30000);
+  // Si el panel cambia un precio, un platillo o el horario en otra pestaña, el sitio se pone al día solo.
+  Datos.alCambiar(async () => { await Datos.carga(); leeLista(); ponIdioma(idioma); });
+}
+arranca();

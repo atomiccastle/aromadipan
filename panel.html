@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel · AromadiPan</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#E8DCC7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="panel">
+
+<div class="demo-strip" id="avisoMuestra">Modo de muestra: lo que cambies aquí se guarda solo en este navegador. En la versión real esta página pide contraseña.</div>
+
+<header class="top">
+  <a class="brand" href="index.html"><span>Aroma<i>di</i>Pan</span></a>
+  <span class="panel-titulo">Panel</span>
+  <a class="btn btn-ghost panel-ver" href="index.html" target="_blank" rel="noopener">Ver el sitio</a>
+</header>
+
+<nav class="ptabs" aria-label="Secciones del panel">
+  <button type="button" class="ptab" data-vista="pedidos" aria-selected="true">Pedidos <em id="cuentaNuevos" hidden>0</em></button>
+  <button type="button" class="ptab" data-vista="menu" aria-selected="false">Menú</button>
+  <button type="button" class="ptab" data-vista="ajustes" aria-selected="false">Ajustes</button>
+</nav>
+
+<main class="panel-main">
+
+  <section id="v-pedidos" class="pvista">
+    <div class="pfila">
+      <h1>Pedidos</h1>
+      <div class="filtros" role="group" aria-label="Cuáles pedidos ver">
+        <button type="button" class="filtro" data-filtro="activos" aria-pressed="true">Activos</button>
+        <button type="button" class="filtro" data-filtro="terminados" aria-pressed="false">Terminados</button>
+      </div>
+    </div>
+    <div class="pedidos" id="pedidos" aria-live="polite"></div>
+  </section>
+
+  <section id="v-menu" class="pvista" hidden>
+    <div class="pfila">
+      <h1>Menú</h1>
+      <button type="button" class="btn btn-solid" id="nuevoPlatillo">Agregar platillo</button>
+    </div>
+    <p class="pnota">Cambia un precio y sal de la casilla: se guarda solo. La casilla «Vitrina» pone el platillo en el carrusel de la portada.</p>
+    <div class="ptabs ptabs-cat" id="catTabs"></div>
+    <ul class="platillos" id="platillos"></ul>
+  </section>
+
+  <section id="v-ajustes" class="pvista" hidden>
+    <h1>Ajustes</h1>
+    <form id="ajustes" class="ajustes" novalidate>
+      <label class="campo"><span>Teléfono de la panadería</span>
+        <input type="tel" id="aTel" inputmode="tel" maxlength="24" required></label>
+      <label class="casilla"><input type="checkbox" id="aPedidos"><span>Recibir pedidos para recoger desde el sitio</span></label>
+      <fieldset class="horario-edit">
+        <legend>Horario</legend>
+        <div id="aHorario"></div>
+      </fieldset>
+      <p class="campo-error" id="aError" role="alert" hidden></p>
+      <div class="ajustes-botones">
+        <button type="submit" class="btn btn-solid">Guardar ajustes</button>
+        <button type="button" class="btn btn-ghost" id="restablece">Restablecer la muestra</button>
+      </div>
+    </form>
+  </section>
+
+</main>
+
+<dialog class="sheet" id="editor" aria-labelledby="editorTitulo">
+  <form id="editorForm" novalidate>
+    <div class="sheet-head">
+      <h3 id="editorTitulo">Platillo</h3>
+      <button type="button" class="sheet-close" id="editorCierra">Cerrar</button>
+    </div>
+    <div class="foto-edit">
+      <div class="foto-marco" id="eFotoMarco"></div>
+      <div class="foto-botones">
+        <label class="btn btn-ghost foto-sube">Subir foto<input type="file" id="eFoto" accept="image/*" hidden></label>
+        <button type="button" class="btn btn-ghost" id="eFotoQuita" hidden>Quitar foto</button>
+      </div>
+    </div>
+    <label class="campo"><span>Nombre</span><input type="text" id="eEs" maxlength="60" required></label>
+    <label class="campo"><span>Nombre en inglés</span><input type="text" id="eEn" maxlength="60"></label>
+    <label class="campo"><span>Descripción</span><textarea id="eDes" rows="2" maxlength="200"></textarea></label>
+    <label class="campo"><span>Descripción en inglés</span><textarea id="eDen" rows="2" maxlength="200"></textarea></label>
+    <div class="dos">
+      <label class="campo"><span>Precio</span><input type="number" id="eP" min="0" step="0.01" inputmode="decimal" required></label>
+      <label class="campo"><span>Categoría</span><select id="eC"></select></label>
+    </div>
+    <label class="casilla"><input type="checkbox" id="eVitrina"><span>Mostrar en la vitrina de la portada</span></label>
+    <p class="campo-error" id="eError" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <button type="submit" class="btn btn-solid">Guardar</button>
+      <button type="button" class="btn btn-ghost" id="eBorra">Borrar platillo</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script src="contenido.js"></script>
+<script src="datos.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
