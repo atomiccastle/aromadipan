@@ -27,6 +27,10 @@ const Datos = (() => {
       NEGOCIO = { ...copia(BASE.negocio), ...lee(LLAVE.negocio, {}) };
     },
 
+    // «Agotado hoy» vale solo el día en que se marcó (en hora de la panadería): al otro día el platillo vuelve solo.
+    hoy() { return new Intl.DateTimeFormat('en-CA', { timeZone: NEGOCIO.zona }).format(new Date()); },
+    agotado(m) { return Boolean(m && m.agotado && m.agotado === this.hoy()); },
+
     async guardaMenu(menu) { pon(LLAVE.menu, menu); MENU = menu; },
     async guardaNegocio(negocio) { pon(LLAVE.negocio, negocio); NEGOCIO = negocio; },
 

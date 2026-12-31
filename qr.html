@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Código QR del menú · AromadiPan</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="fotos/logo-aromadipan.jpg">
+<meta name="theme-color" content="#E8DCC7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4">
+<style>
+  body.qr { background: var(--oat); }
+  .qr-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 620px; margin: 0 auto; padding: 18px var(--pad) 0; }
+  .qr-nota { max-width: 620px; margin: 14px auto 0; padding: 0 var(--pad); color: var(--ink-soft); font-size: 15px; overflow-wrap: anywhere; }
+  .qr-nota b { color: var(--ink); font-weight: 600; }
+  .hoja { width: min(100% - var(--pad) * 2, 620px); aspect-ratio: 8.5 / 11; margin: 18px auto 56px; background: var(--sand); border-radius: var(--r-l); box-shadow: 0 18px 50px rgba(43, 29, 18, .18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.2%; padding: 7% 8%; text-align: center; container-type: inline-size; }
+  .hoja-marca { display: flex; align-items: center; gap: 2.6cqw; font: 400 7cqw/1 var(--display); letter-spacing: -.02em; font-variation-settings: "SOFT" 100; }
+  .hoja-marca img { width: 15cqw; height: 15cqw; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(43, 29, 18, .14); }
+  .hoja-marca i { font-style: italic; color: var(--terracotta); font-weight: 300; }
+  .hoja h1 { font-size: 9.6cqw; line-height: 1.02; letter-spacing: -.03em; }
+  .hoja h1 em { color: var(--terracotta); font-weight: 300; }
+  .hoja .en { font-size: 4cqw; font-weight: 500; color: var(--ink-soft); margin-top: 1.4cqw; }
+  .hoja-qr { width: 56%; border-radius: 6cqw; overflow: hidden; border: 0.5cqw solid var(--ink); background: var(--sand); line-height: 0; }
+  .hoja-qr svg { width: 100%; height: auto; display: block; }
+  .hoja-pie { font-size: 3.1cqw; font-weight: 600; }
+  .hoja-pie span { display: block; font-weight: 500; color: var(--ink-soft); margin-top: .6cqw; overflow-wrap: anywhere; }
+
+  @page { size: letter portrait; margin: 12mm; }
+  @media print {
+    html, body.qr { background: none; }
+    body::after, .qr-barra, .qr-nota { display: none !important; }
+    .hoja { width: 100%; height: 250mm; aspect-ratio: auto; margin: 0; border-radius: 0; box-shadow: none; background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="qr">
+
+<div class="qr-barra">
+  <a class="btn btn-ghost" href="panel.html">Volver al panel</a>
+  <button type="button" class="btn btn-solid" id="imprime">Imprimir</button>
+</div>
+<p class="qr-nota">Este código abre <b id="destino"></b>. Si el sitio cambia de dirección, imprime la hoja otra vez.</p>
+
+<main class="hoja">
+  <div class="hoja-marca"><img src="fotos/logo-aromadipan.jpg" alt=""><span>Aroma<i>di</i>Pan</span></div>
+  <div>
+    <h1>Escanea y mira <em>el menú</em></h1>
+    <p class="en">Scan to see the menu</p>
+  </div>
+  <div class="hoja-qr" id="codigo"></div>
+  <p class="hoja-pie">4959 N Kedzie Ave · Chicago<span id="direccion"></span></p>
+</main>
+
+<script src="qr.js?v=4"></script>
+<script>
+  // El código lleva al menú del sitio en la dirección donde esté publicado: si cambia el dominio, cambia solo.
+  const destino = new URL('./#menu', location.href).href;
+  document.querySelector('#codigo').innerHTML = QR.svg(destino, { tinta: '#2B1D12', fondo: '#E8DCC7' });
+  document.querySelector('#destino').textContent = destino;
+  document.querySelector('#direccion').textContent = destino.replace(/^https?:\/\//, '').replace(/#menu$/, '').replace(/\/$/, '');
+  document.querySelector('#imprime').addEventListener('click', () => print());
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ const T = {
     cierra: h => `Cierra a las ${h}`, abreHoy: h => `Abre hoy a las ${h}`, abreManana: h => `Abre mañana a las ${h}`,
     horaChicago: 'hora de Chicago', agregar: n => `Agregar ${n} a mi lista`, vacia: 'Tu lista está vacía. Agrega algo del menú.',
     menos: 'Quitar uno', mas: 'Agregar uno', agregado: 'Agregado', manana: 'Mañana', abreEl: (d, h) => `Abre el ${d.toLowerCase()} a las ${h}`,
-    cerradoHoy: 'Hoy no abre', llamar: 'Llamar', fotoAqui: 'Aquí va su foto', alPedido: 'Agregar al pedido',
+    cerradoHoy: 'Hoy no abre', llamar: 'Llamar', agotado: 'Agotado hoy', fotoAqui: 'Aquí va su foto', alPedido: 'Agregar al pedido',
     piezas: (n, total) => `${n} ${n === 1 ? 'pieza' : 'piezas'} · ${total} aproximado`,
     faltaNombre: 'Escribe tu nombre.', faltaTel: 'Escribe un teléfono de 10 dígitos.', faltaHora: 'Escoge una hora para recoger.', sinHoras: 'No hay horas para recoger.',
     recibido: n => `Pedido #${n} recibido`, teEsperamos: (nombre, cuando) => `${nombre}, te esperamos: ${cuando}. Pagas al recoger.`,
@@ -18,7 +18,7 @@ const T = {
     cierra: h => `Closes at ${h}`, abreHoy: h => `Opens today at ${h}`, abreManana: h => `Opens tomorrow at ${h}`,
     horaChicago: 'Chicago time', agregar: n => `Add ${n} to my list`, vacia: 'Your list is empty. Add something from the menu.',
     menos: 'Remove one', mas: 'Add one', agregado: 'Added', manana: 'Tomorrow', abreEl: (d, h) => `Opens ${d} at ${h}`,
-    cerradoHoy: 'Closed today', llamar: 'Call', fotoAqui: 'Their photo goes here', alPedido: 'Add to order',
+    cerradoHoy: 'Closed today', llamar: 'Call', agotado: 'Sold out today', fotoAqui: 'Their photo goes here', alPedido: 'Add to order',
     piezas: (n, total) => `${n} ${n === 1 ? 'item' : 'items'} · about ${total}`,
     faltaNombre: 'Enter your name.', faltaTel: 'Enter a 10-digit phone number.', faltaHora: 'Choose a pickup time.', sinHoras: 'No pickup times available.',
     recibido: n => `Order #${n} received`, teEsperamos: (nombre, cuando) => `${nombre}, see you: ${cuando}. You pay at pickup.`,
@@ -38,7 +38,7 @@ let idioma = localStorage.getItem('adp-idioma') || ((navigator.language || 'es')
 let categoria = 'pan';
 let lista = new Map();
 function leeLista() {
-  try { lista = new Map(JSON.parse(localStorage.getItem('adp-lista') || '[]').filter(([id]) => MENU.some(m => m.id === id))); } catch { lista = new Map(); }
+  try { lista = new Map(JSON.parse(localStorage.getItem('adp-lista') || '[]').filter(([id]) => MENU.some(m => m.id === id && !Datos.agotado(m)))); } catch { lista = new Map(); }
 }
 
 /* ---------- idioma ---------- */
@@ -127,19 +127,21 @@ function pintaPestanas() {
 function pintaMenu() {
   const t = T[idioma];
   $('#grid').innerHTML = MENU.filter(m => m.c === categoria).map((m, i) => {
-    const n = lista.get(m.id) || 0;
-    return `<article class="item" style="animation-delay:${i * 40}ms">
+    const n = lista.get(m.id) || 0, sin = Datos.agotado(m);
+    return `<article class="item${sin ? ' agotado' : ''}" style="animation-delay:${i * 40}ms">
       ${m.foto ? `<img class="item-foto" src="${esc(rutaFoto(m.foto))}" alt="" loading="lazy">` : ''}
       <h3>${esc(m[idioma])}</h3>
       <p>${esc(idioma === 'es' ? m.des : m.den)}</p>
       <span class="price">${dinero(m.p)}</span>
-      <button type="button" class="add" data-id="${esc(m.id)}" aria-label="${esc(t.agregar(m[idioma]))}">${MAS}${n ? `<em>${n}</em>` : ''}</button>
+      ${sin ? `<span class="sello-agotado">${t.agotado}</span>` : ''}
+      <button type="button" class="add" data-id="${esc(m.id)}" aria-label="${esc(sin ? `${m[idioma]}: ${t.agotado}` : t.agregar(m[idioma]))}"${sin ? ' disabled' : ''}>${MAS}${n ? `<em>${n}</em>` : ''}</button>
     </article>`;
   }).join('');
 }
 
 /* ---------- lista ---------- */
 function cambia(id, d) {
+  if (d > 0 && Datos.agotado(MENU.find(x => x.id === id))) return;
   const n = (lista.get(id) || 0) + d;
   if (n <= 0) lista.delete(id); else lista.set(id, n);
   localStorage.setItem('adp-lista', JSON.stringify([...lista]));
@@ -189,7 +191,9 @@ function pintaRegla() {
 function pintaPan() {
   const m = MENU.find(x => x.id === (medida === 15 ? 'jamon15' : 'jamon35'));
   $('#loafPrice').textContent = m ? dinero(m.p) : '';
-  $('#loafAdd').disabled = !m;
+  const sin = Datos.agotado(m);
+  $('#loafAdd').disabled = !m || sin;
+  $('#loafAdd').textContent = sin ? T[idioma].agotado : $('#loafAdd').dataset[idioma];
   $('#loafCm').textContent = `${medida} cm`;
   $$('.size').forEach(b => b.classList.toggle('on', Number(b.dataset.size) === medida));
 }
@@ -336,7 +340,7 @@ function pintaVitrina() {
   enVitrina = MENU.filter(m => m.vitrina).sort((a, b) => Boolean(b.foto) - Boolean(a.foto));
   vit.hidden = !enVitrina.length;
   vit.style.setProperty('--n', Math.max(0, enVitrina.length - 1));
-  $('#rueda').innerHTML = enVitrina.map((m, i) => `<button type="button" class="plato p${i % 4}" data-i="${i}" aria-label="${esc(m[idioma])}"><span class="plato-in">${
+  $('#rueda').innerHTML = enVitrina.map((m, i) => `<button type="button" class="plato p${i % 4}" data-i="${i}" aria-label="${esc(m[idioma])}"><span class="plato-in${Datos.agotado(m) ? ' agotado' : ''}">${
     m.foto ? `<img src="${esc(rutaFoto(m.foto))}" alt="">` : `<b>${esc(m[idioma])}</b><small>${t.fotoAqui}</small>`}</span></button>`).join('');
   chips.innerHTML = enVitrina.map((m, i) => `<button type="button" class="chip" data-i="${i}">${esc(m[idioma])}</button>`).join('');
   activo = -1;
@@ -372,8 +376,9 @@ function giraRueda() {
 function pintaPlatillo() {
   const m = enVitrina[activo];
   if (!m) return;
+  const sin = Datos.agotado(m);
   $('#vitrinaInfo').innerHTML = `<h3>${esc(m[idioma])}</h3><p>${esc(idioma === 'es' ? m.des : m.den)}</p>
-    <div class="vitrina-compra"><span class="price">${dinero(m.p)}</span><button type="button" class="btn btn-solid" data-id="${esc(m.id)}">${T[idioma].alPedido}</button></div>`;
+    <div class="vitrina-compra"><span class="price">${dinero(m.p)}</span><button type="button" class="btn btn-solid" data-id="${esc(m.id)}"${sin ? ' disabled' : ''}>${sin ? T[idioma].agotado : T[idioma].alPedido}</button></div>`;
   $$('.chip', chips).forEach((c, i) => {
     c.setAttribute('aria-current', String(i === activo));
     if (i === activo) chips.scrollTo({ left: c.offsetLeft - (chips.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });

@@ -6,7 +6,7 @@ Todavía no es su sitio oficial: lleva un aviso arriba y no aparece en buscadore
 ## Qué trae
 
 - **Sitio** (`index.html`), en español e inglés, pensado primero para teléfono: estado «Abierto / Cerrado» en vivo con la hora de Chicago, la vitrina que gira al bajar, menú por categorías, pedido para recoger, galería, Instagram, mapa y contacto.
-- **Panel de la panadería** (`panel.html`): pedidos (aceptar, preparar, listo, entregado), menú (precios, fotos, qué sale en la vitrina, platillos nuevos) y ajustes (teléfono, horario, encender o apagar los pedidos).
+- **Panel de la panadería** (`panel.html`): pedidos (aceptar, preparar, listo, entregado), menú (precios, fotos, qué sale en la vitrina, «Agotado hoy», platillos nuevos) y ajustes (teléfono, horario, encender o apagar los pedidos).
 
 No necesita instalación ni compilar: son archivos sueltos que se publican tal cual en GitHub Pages.
 
@@ -18,7 +18,10 @@ No necesita instalación ni compilar: son archivos sueltos que se publican tal c
 | `datos.js` | Dónde se guardan el menú, los ajustes y los pedidos |
 | `index.html`, `app.js`, `styles.css` | El sitio |
 | `panel.html`, `panel.js`, `panel.css` | El panel |
+| `qr.html`, `qr.js` | Hoja para imprimir con el código QR del menú (el código se arma solo con la dirección donde esté publicado el sitio) |
 | `fotos/` | Las fotos |
+
+«Agotado hoy» vale solo el día en que se marca (hora de Chicago): al otro día el platillo vuelve a la venta solo.
 
 ## Modo de muestra
 

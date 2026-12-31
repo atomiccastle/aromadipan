@@ -95,11 +95,12 @@ function pintaCategorias() {
 }
 
 function pintaPlatillos() {
-  $('#platillos').innerHTML = MENU.filter(m => m.c === categoria).map(m => `<li class="platillo" data-id="${esc(m.id)}">
+  $('#platillos').innerHTML = MENU.filter(m => m.c === categoria).map(m => `<li class="platillo${Datos.agotado(m) ? ' sin' : ''}" data-id="${esc(m.id)}">
     <span class="mini">${m.foto ? `<img src="${esc(rutaFoto(m.foto))}" alt="">` : MARCO}</span>
     <span class="nombre"><b>${esc(m.es)}</b><small>${esc(m.des)}</small></span>
     <label class="precio"><span>$</span><input type="number" min="0" step="0.01" inputmode="decimal" value="${Number(m.p).toFixed(2)}" aria-label="Precio de ${esc(m.es)}"></label>
-    <label class="casilla chica"><input type="checkbox" ${m.vitrina ? 'checked' : ''} data-vitrina><span>Vitrina</span></label>
+    <span class="casillas"><label class="casilla chica"><input type="checkbox" ${m.vitrina ? 'checked' : ''} data-vitrina><span>Vitrina</span></label>
+      <label class="casilla chica"><input type="checkbox" ${Datos.agotado(m) ? 'checked' : ''} data-agotado><span>Agotado hoy</span></label></span>
     <button type="button" class="btn btn-ghost" data-edita>Editar</button>
   </li>`).join('') || '<li class="vacio">No hay platillos en esta categoría.</li>';
 }
@@ -129,6 +130,10 @@ $('#platillos').addEventListener('change', async e => {
   if (e.target.matches('[data-vitrina]')) {
     m.vitrina = e.target.checked;
     await guardaMenu(m.vitrina ? `${m.es}: en la vitrina` : `${m.es}: fuera de la vitrina`);
+  } else if (e.target.matches('[data-agotado]')) {
+    if (e.target.checked) m.agotado = Datos.hoy(); else delete m.agotado;
+    e.target.closest('.platillo').classList.toggle('sin', e.target.checked);
+    await guardaMenu(e.target.checked ? `${m.es}: agotado hoy` : `${m.es}: disponible otra vez`);
   } else if (e.target.matches('.precio input')) {
     const p = Number(e.target.value);
     if (!(p >= 0) || e.target.value === '') { e.target.value = Number(m.p).toFixed(2); return; }

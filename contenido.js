@@ -2,7 +2,8 @@
    Este es el único archivo que hay que tocar para poner al día el sitio:
    horario, menú y precios, fotos de la galería y publicaciones de Instagram.
    Cada platillo es un renglón: p es el precio, es/en el nombre, des/den la descripción;
-   vitrina: true lo pone en el carrusel de arriba; foto es el nombre del archivo en la carpeta fotos. Con el panel (panel.html) esto se cambia sin abrir el archivo.
+   vitrina: true lo pone en el carrusel de arriba; foto es el nombre del archivo en la carpeta fotos.
+   agotado lo pone el panel con la casilla «Agotado hoy»: guarda la fecha y solo cuenta ese día. Con el panel (panel.html) esto se cambia sin abrir el archivo.
    Para quitar un platillo se borra su renglón; para agregar uno se copia un renglón y se cambia (el id no se repite). */
 
 

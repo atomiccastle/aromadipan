@@ -72,6 +72,12 @@
 
 .casilla { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15.5px; cursor: pointer; margin-top: 16px; }
 .casilla.chica { margin-top: 0; font-size: 14.5px; gap: 7px; }
+.casillas { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.platillo.sin .nombre b { text-decoration: line-through; }
+.platillo.sin .mini, .platillo.sin .nombre { opacity: .55; }
+.qr-bloque { margin-top: 34px; padding: 22px; border-radius: var(--r-m); background: var(--oat); max-width: 560px; }
+.qr-bloque h2 { font-size: 26px; margin-bottom: 6px; }
+.qr-bloque p { color: var(--ink-soft); margin-bottom: 16px; }
 .casilla input { width: 22px; height: 22px; accent-color: var(--moss); flex: none; }
 
 /* editor */
@@ -102,7 +108,7 @@
   .mini { width: 48px; height: 48px; }
   .nombre { grid-column: 2 / -1; }
   .precio { grid-column: 1 / 3; justify-self: start; }
-  .platillo .casilla { grid-column: 1 / 3; grid-row: 3; }
+  .platillo .casillas { grid-column: 1 / 3; grid-row: 3; }
   .platillo .btn { grid-column: 3; grid-row: 2 / 4; align-self: center; }
   .panel-ver { padding: 8px 14px; }
   .dia { gap: 6px; }

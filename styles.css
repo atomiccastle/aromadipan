@@ -239,6 +239,13 @@ h2 { font-size: clamp(36px, 5.4vw, 72px); line-height: 1.02; }
   .item .add:hover svg { transform: rotate(90deg); }
 }
 .item .add em { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--sand); color: var(--ink); font: 700 12px/22px var(--body); font-style: normal; }
+.item.agotado h3 { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.item.agotado h3, .item.agotado p, .item.agotado .price, .item.agotado .item-foto { opacity: .5; }
+.sello-agotado { grid-column: 1; justify-self: start; margin-top: 6px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--oat); color: var(--sand); font-size: 13px; font-weight: 600; }
+.item .add:disabled { background: rgba(232, 220, 199, .16); color: var(--oat); cursor: not-allowed; }
+.item .add:disabled svg { transform: none; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.plato-in.agotado img { filter: grayscale(.75); opacity: .7; }
 .item .add.bump { animation: bump .4s var(--ease); }
 @keyframes bump { 40% { transform: scale(1.25); } }
 
