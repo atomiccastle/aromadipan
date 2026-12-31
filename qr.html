@@ -61,7 +61,8 @@
   const destino = new URL('./#menu', location.href).href;
   document.querySelector('#codigo').innerHTML = QR.svg(destino, { tinta: '#2B1D12', fondo: '#E8DCC7' });
   document.querySelector('#destino').textContent = destino;
-  document.querySelector('#direccion').textContent = destino.replace(/^https?:\/\//, '').replace(/#menu$/, '').replace(/\/$/, '');
+  // La dirección se imprime en la hoja solo cuando el sitio ya está en su propio dominio, no en la dirección provisional de GitHub.
+  if (!/\.github\.io$/.test(location.hostname)) document.querySelector('#direccion').textContent = destino.replace(/^https?:\/\//, '').replace(/#menu$/, '').replace(/\/$/, '');
   document.querySelector('#imprime').addEventListener('click', () => print());
 </script>
 </body>
