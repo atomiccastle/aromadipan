@@ -31,6 +31,7 @@ Para recibir pedidos de verdad hace falta una base de datos en línea (por ejemp
 - Dirección, teléfono y horario: su ficha de Apple Maps.
 - Menú y precios: su menú de entrega en DoorDash, consultado el 30 de diciembre de 2026. En la tienda pueden ser distintos.
 - Frase de portada: la de su perfil de Instagram, `@aromadipan_chicago`.
+- Logo del encabezado: su foto de perfil de Instagram (150 px, lo más grande que da Instagram). Para usarlo en grande hace falta el archivo original de la panadería.
 - Fotos: de su Instagram. Una foto y cuadros de cuatro de sus videos, recortados y con ajuste de contraste, color y nitidez. No hay comida inventada ni imágenes hechas con IA. Antes de publicar hace falta el permiso de la panadería para usarlas, y conviene cambiarlas por fotos en su tamaño original: las que salen de video son chicas.
 
 Para poner una foto a un platillo: desde el panel (Menú → Editar), o en `contenido.js` con `foto: 'nombre.jpg'` y el archivo en `fotos/`.
